@@ -1,0 +1,75 @@
+{
+  "selected_model": "Random Forest (Tuned, Thr=0.54)",
+  "cv_roc_auc": 0.7883,
+  "best_params": {
+    "classifier__n_estimators": 300,
+    "classifier__min_samples_leaf": 30,
+    "classifier__max_features": "sqrt",
+    "classifier__max_depth": 15
+  },
+  "optimal_threshold": 0.54,
+  "risk_tiers": {
+    "low_max": 0.39,
+    "medium_max": 0.69
+  },
+  "test_metrics": {
+    "Model": "Random Forest (Tuned, Thr=0.54)",
+    "Threshold": 0.54,
+    "Accuracy": 0.7806,
+    "Precision": 0.5036,
+    "Recall": 0.5822,
+    "F1_Score": 0.54,
+    "ROC_AUC": 0.777,
+    "PR_AUC": 0.5579,
+    "TN": 3906,
+    "FP": 761,
+    "FN": 554,
+    "TP": 772
+  },
+  "train_rows": 23972,
+  "test_rows": 5993,
+  "duplicates_removed": 35,
+  "top_10_features": [
+    {
+      "Feature": "DELAY_COUNT",
+      "Importance": 0.12698032702251755
+    },
+    {
+      "Feature": "PAY_0",
+      "Importance": 0.12396711296683709
+    },
+    {
+      "Feature": "MAX_PAY_DELAY",
+      "Importance": 0.12213031294857492
+    },
+    {
+      "Feature": "PAY_2",
+      "Importance": 0.05957047690887454
+    },
+    {
+      "Feature": "PAY_3",
+      "Importance": 0.03529217254277696
+    },
+    {
+      "Feature": "CREDIT_UTILIZATION",
+      "Importance": 0.03265354470743652
+    },
+    {
+      "Feature": "AVG_PAY_AMT",
+      "Importance": 0.032235231126968335
+    },
+    {
+      "Feature": "PAY_4",
+      "Importance": 0.030508808084193834
+    },
+    {
+      "Feature": "AVG_UTILIZATION",
+      "Importance": 0.028920272081552078
+    },
+    {
+      "Feature": "RECENT_VS_OLD_DELAY",
+      "Importance": 0.027405374132019086
+    }
+  ],
+  "runtime_seconds": 239.8
+}
