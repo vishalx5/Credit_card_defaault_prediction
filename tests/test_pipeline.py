@@ -8,7 +8,12 @@ import pandas as pd
 from src.config import MODELS_DIR
 from src.data_loader import load_raw_dataset
 from src.features import ENGINEERED_FEATURE_NAMES, BehavioralFeatureEngineer
-from src.predict import predict_single_customer
+from src.predict import (
+    compute_customer_metrics,
+    compute_local_feature_contributions,
+    predict_batch_dataframe,
+    predict_single_customer,
+)
 from src.preprocessing import build_preprocessing_pipeline, prepare_clean_dataframe, stratified_split
 
 
@@ -121,3 +126,43 @@ def test_saved_model_end_to_end_prediction() -> None:
     assert res["predicted_class"] in (0, 1)
     assert res["risk_category"] in ("Low", "Medium", "High")
     assert len(res["explanations"]) >= 1
+    assert res["behavioral_metrics"]["delay_count"] == 3
+
+
+def test_local_contributions_and_batch_scoring() -> None:
+    customer = {
+        "LIMIT_BAL": 40000,
+        "SEX": 1,
+        "EDUCATION": 2,
+        "MARRIAGE": 2,
+        "AGE": 27,
+        "PAY_0": 2,
+        "PAY_2": 2,
+        "PAY_3": 1,
+        "PAY_4": 0,
+        "PAY_5": 0,
+        "PAY_6": 0,
+        "BILL_AMT1": 35000,
+        "BILL_AMT2": 34000,
+        "BILL_AMT3": 33000,
+        "BILL_AMT4": 30000,
+        "BILL_AMT5": 29000,
+        "BILL_AMT6": 28000,
+        "PAY_AMT1": 500,
+        "PAY_AMT2": 500,
+        "PAY_AMT3": 1000,
+        "PAY_AMT4": 1000,
+        "PAY_AMT5": 1000,
+        "PAY_AMT6": 1000,
+    }
+    metrics = compute_customer_metrics(customer)
+    assert metrics["credit_utilization_pct"] == 87.5
+
+    contrib_df = compute_local_feature_contributions(customer)
+    assert len(contrib_df) == 6
+    assert {"Factor", "Risk_Impact_Pct", "Direction"}.issubset(contrib_df.columns)
+
+    batch_df = pd.DataFrame([customer, {**customer, "LIMIT_BAL": 300000, "PAY_0": -1, "PAY_2": -1, "PAY_3": -1}])
+    scored = predict_batch_dataframe(batch_df)
+    assert len(scored) == 2
+    assert {"default_probability_pct", "predicted_class", "risk_category"}.issubset(scored.columns)
